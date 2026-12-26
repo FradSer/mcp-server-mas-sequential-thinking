@@ -169,7 +169,7 @@ class MultiThinkingSequentialProcessor:
 
         logger.info("Multi-thinking processing started")
         if logger.isEnabledFor(logging.INFO):
-            logger.info("Input preview: %s", thought_data.thought[:100])
+            logger.info("Input length: %d chars", len(thought_data.thought))
             logger.info("Context length: %d chars", len(context_prompt))
 
         if (

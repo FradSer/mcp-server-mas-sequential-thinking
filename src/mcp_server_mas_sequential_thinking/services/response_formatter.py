@@ -68,7 +68,6 @@ class ResponseFormatter:
         logger.info(f"  Original content length: {len(content)} chars")
         logger.info(f"  Next needed: {thought_data.nextThoughtNeeded}")
         logger.info(f"  Final response length: {len(final_response)} chars")
-        logger.info(f"  Final response:\n{final_response}")
 
         # Use field length limits constant if available
         separator_length = 60  # Default fallback

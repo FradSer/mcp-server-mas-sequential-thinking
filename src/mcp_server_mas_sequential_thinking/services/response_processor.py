@@ -135,13 +135,6 @@ class ResponseProcessor:
         if processed.processing_time:
             logger.info(f"  Processing time: {processed.processing_time:.3f}s")
 
-        # Log content preview (first 100 chars)
-        content_preview = processed.content[:100]
-        if len(processed.content) > 100:
-            content_preview += "..."
-
-        logger.info(f"  Preview: {content_preview}")
-
 
 class ResponseFormatter:
     """Formats responses for consistent output."""

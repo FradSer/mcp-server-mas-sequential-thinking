@@ -87,27 +87,14 @@ class ContextBuilder:
             logger.info(
                 "  Type: Revision of thought #%s", thought_data.branchFromThought
             )
-            original = await self._find_thought_content_safe(
-                thought_data.branchFromThought
-            )
-            logger.info("  Original thought: %s", original)
         elif thought_data.branchFromThought and thought_data.branchId:
-            logger.info(
-                "  Type: Branch '%s' from thought #%s",
-                thought_data.branchId,
-                thought_data.branchFromThought,
-            )
-            origin = await self._find_thought_content_safe(
-                thought_data.branchFromThought
-            )
-            logger.info("  Branch origin: %s", origin)
+            logger.info("  Type: Branch from thought #%s", thought_data.branchFromThought)
         else:
             logger.info("  Type: Sequential thought #%s", thought_data.thoughtNumber)
 
         logger.info("  Session thoughts: %d total", len(self._session.thought_history))
-        logger.info("  Input thought: %s", thought_data.thought)
+        logger.info("  Input length: %d chars", len(thought_data.thought))
         logger.info("  Built prompt length: %d chars", len(input_prompt))
-        logger.info("  Built prompt:\n%s", input_prompt)
 
         # Use field length limits constant if available
         separator_length = 60  # Default fallback
