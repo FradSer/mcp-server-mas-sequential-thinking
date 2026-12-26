@@ -102,3 +102,27 @@ class TestContextBuilderLogContextBuilding:
         builder = ContextBuilder(session)
         thought = make_thought(3, branch_from=1, branch_id="branch_b")
         await builder.log_context_building(thought, "branch prompt")
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("revision", [True, False])
+    async def test_log_omits_private_data(self, monkeypatch, revision):
+        session = make_session_mock("private history")
+        builder = ContextBuilder(session)
+        thought = make_thought(
+            2,
+            "private input\r\nsecond line",
+            is_revision=revision,
+            branch_from=1,
+            branch_id="private branch",
+        )
+        prompt = await builder.build_context_prompt(thought)
+        assert thought.thought in prompt
+        assert "private history" in prompt
+        log = MagicMock()
+        monkeypatch.setattr(
+            "mcp_server_mas_sequential_thinking.services.context_builder.logger", log
+        )
+        await builder.log_context_building(thought, prompt)
+        session.find_thought_content.assert_awaited_once_with(1)
+        log.info.assert_any_call("  Built prompt length: %d chars", len(prompt))
+        assert "private" not in str(log.mock_calls)

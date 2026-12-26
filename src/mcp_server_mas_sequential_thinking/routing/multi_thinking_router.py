@@ -82,7 +82,7 @@ class MultiThinkingIntelligentRouter:
         """Route thought to the fixed full-exploration strategy."""
         logger.info("Fixed multi-thinking routing started")
         if logger.isEnabledFor(logging.INFO):
-            logger.info("Input preview: %s", thought_data.thought[:100])
+            logger.info("Input length: %d chars", len(thought_data.thought))
 
         if complexity_metrics is None:
             complexity_metrics = await self.complexity_analyzer.analyze(thought_data)

@@ -169,3 +169,33 @@ class TestMetricsLogger:
     def test_default_logger_name(self):
         ml = MetricsLogger()
         assert ml.logger.name == "sequential_thinking"
+
+
+def test_output_handlers_escape_controls(tmp_path, monkeypatch, capsys):
+    """Both sinks must emit one line per record, even on exceptions."""
+    monkeypatch.setenv("HOME", str(tmp_path))
+    monkeypatch.delenv("ENVIRONMENT", raising=False)
+    original = logging.getLogger("sequential_thinking")
+    old_handlers, old_level, old_propagate = (
+        original.handlers[:],
+        original.level,
+        original.propagate,
+    )
+    logger = setup_logging("INFO")
+    try:
+        logger.info("example %s", "a\r\nb\u2028c\u0085d\x1b")
+        error = ValueError("first\nsecond")
+        logger.error("failure", exc_info=error)
+        log_file = (
+            tmp_path / ".sequential_thinking" / "logs" / "sequential_thinking.log"
+        )
+        for output in (log_file.read_text(encoding="utf-8"), capsys.readouterr().err):
+            first, second = output.splitlines()
+            assert r"a\r\nb\u2028c\x85d\x1b" in first
+            assert r"ValueError: first\nsecond" in second
+    finally:
+        for handler in logger.handlers:
+            handler.close()
+        logger.handlers[:] = old_handlers
+        logger.setLevel(old_level)
+        logger.propagate = old_propagate

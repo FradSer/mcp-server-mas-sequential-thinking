@@ -135,7 +135,7 @@ class AIComplexityAnalyzer(ComplexityAnalyzer):
     async def analyze(self, thought_data: "ThoughtData") -> ComplexityMetrics:
         """Analyze thought complexity using AI agent with secure prompt handling."""
         logger.info("🤖 AI COMPLEXITY ANALYSIS:")
-        logger.info(f"  📝 Analyzing: {thought_data.thought[:100]}...")
+        logger.info("  Input length: %d chars", len(thought_data.thought))
 
         try:
             agent = self._get_agent()
@@ -196,7 +196,6 @@ class AIComplexityAnalyzer(ComplexityAnalyzer):
             )
 
             logger.info(f"  🎯 AI Complexity Score: {metrics.complexity_score:.1f}/100")
-            logger.info(f"  💭 Reasoning: {metrics.reasoning[:100]}...")
 
             return metrics
 
@@ -261,9 +260,7 @@ class AIComplexityAnalyzer(ComplexityAnalyzer):
             data = json.loads(response_text)
             return self._validate_json_structure(data)
         except json.JSONDecodeError:
-            logger.warning(
-                f"Failed to parse AI response as JSON: {response_text[:200]}"
-            )
+            logger.warning("Failed to parse AI response as JSON")
             raise ValueError("Could not parse AI complexity analysis response")
 
     def _validate_json_structure(self, data: dict[str, Any]) -> dict[str, Any]:

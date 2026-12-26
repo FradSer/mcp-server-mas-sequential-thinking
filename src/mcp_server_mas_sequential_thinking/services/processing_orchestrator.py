@@ -323,7 +323,6 @@ Provide a focused response with clear guidance for the next step."""
             context_description: Description of the context
         """
         logger.info(f"  Input length: {len(input_prompt)} chars")
-        logger.info(f"  Full {context_description}:\\n{input_prompt}")
 
         # Use performance metrics constant if available
         separator_length = 60  # Default fallback
@@ -351,7 +350,6 @@ Provide a focused response with clear guidance for the next step."""
         """
         logger.info(f"  Processing time: {processing_time:.3f}s")
         logger.info(f"  Output length: {len(response_content)} chars")
-        logger.info(f"  Full {context_description}:\\n{response_content}")
 
         # Use performance metrics constant if available
         separator_length = 60  # Default fallback

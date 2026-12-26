@@ -14,6 +14,21 @@ from typing import Any, Self
 from pathlib import Path
 
 
+# Include the non-ASCII separators recognized by str.splitlines() as well
+# as terminal controls. Do this after formatting to include exception text.
+_CONTROL_ESCAPES = {
+    i: ascii(chr(i))[1:-1]
+    for i in (*range(32), *range(127, 160), 0x2028, 0x2029)
+}
+
+
+class _SingleLineFormatter(logging.Formatter):
+    """Emit exactly one physical line per record, without changing its payload."""
+
+    def format(self, record: logging.LogRecord) -> str:
+        return super().format(record).translate(_CONTROL_ESCAPES)
+
+
 def setup_logging(level: str | None = None) -> logging.Logger:
     """Setup streamlined logging with environment-based configuration.
 
@@ -47,7 +62,7 @@ def setup_logging(level: str | None = None) -> logging.Logger:
     if os.getenv("ENVIRONMENT") != "production":
         console_handler = logging.StreamHandler(sys.stderr)
         console_handler.setLevel(numeric_level)
-        console_formatter = logging.Formatter(
+        console_formatter = _SingleLineFormatter(
             "%(asctime)s - %(levelname)s - %(message)s", datefmt="%H:%M:%S"
         )
         console_handler.setFormatter(console_formatter)
@@ -62,7 +77,7 @@ def setup_logging(level: str | None = None) -> logging.Logger:
         encoding="utf-8",
     )
     file_handler.setLevel(numeric_level)
-    file_formatter = logging.Formatter(
+    file_formatter = _SingleLineFormatter(
         "%(asctime)s - %(name)s - %(levelname)s - %(funcName)s:%(lineno)d - %(message)s"
     )
     file_handler.setFormatter(file_formatter)

@@ -462,7 +462,7 @@ class ThoughtProcessor:
         basic_info = {
             f"Thought #{thought_data.thoughtNumber}": f"{thought_data.thoughtNumber}/{thought_data.totalThoughts}",
             "Type": thought_data.thought_type.value,
-            "Content": thought_data.thought,
+            "Content length": len(thought_data.thought),
             "Next needed": thought_data.nextThoughtNeeded,
             "Needs more": thought_data.needsMoreThoughts,
         }

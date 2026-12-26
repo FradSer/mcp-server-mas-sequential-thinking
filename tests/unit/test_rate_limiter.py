@@ -5,6 +5,7 @@ against resource exhaustion and denial of service attacks.
 """
 
 import asyncio
+from unittest.mock import patch
 
 import pytest
 
@@ -126,13 +127,13 @@ class TestSlidingWindowCounter:
         # Initially no requests
         assert await counter.get_oldest_request_age() == 0.0
 
-        # Add a request
-        await counter.add_request()
-
-        # Should have some age
-        await asyncio.sleep(0.1)
-        age = await counter.get_oldest_request_age()
-        assert 0.05 <= age <= 0.15
+        # Replace only this module's clock so asyncio keeps its own time.
+        with patch(
+            "mcp_server_mas_sequential_thinking.security.rate_limiter.time"
+        ) as clock:
+            clock.monotonic.side_effect = [10.0, 10.1]
+            await counter.add_request()
+            assert await counter.get_oldest_request_age() == pytest.approx(0.1)
 
 
 class TestRateLimiter:

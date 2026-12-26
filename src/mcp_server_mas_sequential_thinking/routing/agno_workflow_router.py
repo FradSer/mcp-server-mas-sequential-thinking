@@ -255,7 +255,7 @@ class MultiThinkingWorkflowRouter:
                     needsMoreThoughts=needs_more_thoughts,
                 )
 
-                logger.info("  📝 Input: %s...", thought_content[:100])
+                logger.info("  Input length: %d chars", len(thought_content))
                 logger.info("  🔢 Thought: %s/%s", thought_number, total_thoughts)
 
                 complexity_metrics = session_state.get("complexity_metrics")
@@ -319,11 +319,6 @@ class MultiThinkingWorkflowRouter:
         try:
             logger.info("🚀 MULTI-THINKING WORKFLOW INITIALIZATION:")
             logger.info(
-                "  📝 Thought: %s%s",
-                thought_data.thought[:100],
-                "..." if len(thought_data.thought) > 100 else "",
-            )
-            logger.info(
                 "  🔢 Thought Number: %s/%s",
                 thought_data.thoughtNumber,
                 thought_data.totalThoughts,
@@ -382,11 +377,6 @@ class MultiThinkingWorkflowRouter:
             logger.info("📋 CONTENT VALIDATION:")
             logger.info(
                 "  ✅ Content extracted successfully: %d characters", len(content)
-            )
-            logger.info(
-                "  📝 Content preview: %s%s",
-                content[:150],
-                "..." if len(content) > 150 else "",
             )
 
             # Get metadata from typed state (type-safe access)
